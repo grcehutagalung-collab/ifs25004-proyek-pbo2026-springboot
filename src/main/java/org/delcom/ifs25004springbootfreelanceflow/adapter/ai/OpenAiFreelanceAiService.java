@@ -65,9 +65,11 @@ public class OpenAiFreelanceAiService implements IFreelanceAiService {
         return Optional.of(new MilestoneDraft(title, o.optString("steps", ""), hours, amount, o.optString("reason", "")));
     }
 
-    static String strip(String text) {
+    
+    public static String strip(String text) {
         return text.replaceAll("(?s)^\\s*```[a-zA-Z]*\\s*|\\s*```\\s*$", "").trim();
     }
+
 
     private String chat(String system, String user) {
         JSONObject body = new JSONObject().put("model", model).put("messages", new JSONArray()
