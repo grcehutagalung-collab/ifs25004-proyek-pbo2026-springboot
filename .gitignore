@@ -1,0 +1,8 @@
+target/
+.env
+uploads/
+.vaadin/
+node_modules/
+frontend/generated/
+.idea/
+*.iml
