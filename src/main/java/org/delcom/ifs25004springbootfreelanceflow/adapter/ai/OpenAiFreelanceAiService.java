@@ -66,8 +66,15 @@ public class OpenAiFreelanceAiService implements IFreelanceAiService {
     }
 
     
+    /** Membuang pagar kode markdown (```json ... ```) dari jawaban AI, tanpa regex. */
     public static String strip(String text) {
-        return text.replaceAll("(?s)^\\s*```[a-zA-Z]*\\s*|\\s*```\\s*$", "").trim();
+        String t = text.strip();
+        if (t.startsWith("```")) {
+        int newline = t.indexOf('\n');
+        t = newline < 0 ? t.substring(3) : t.substring(newline + 1);
+    }
+        if (t.endsWith("```")) t = t.substring(0, t.length() - 3);
+        return t.strip();
     }
 
 

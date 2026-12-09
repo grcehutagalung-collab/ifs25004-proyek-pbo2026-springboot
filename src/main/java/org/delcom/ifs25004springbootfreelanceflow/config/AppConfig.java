@@ -46,7 +46,7 @@ public class AppConfig {
     }
 
     /** Seed admin dari ROOT_USERNAME / ROOT_PASSWORD / ROOT_NAME. */
-    @Bean ApplicationRunner seedRoot(AuthUseCase auth, @Value("${ROOT_USERNAME:admin}") String username,
+    @Bean ApplicationRunner seedRoot(AuthUseCase auth, @Value("${ROOT_USERNAME:\"AdminTest123\"}") String username,
                                      @Value("${ROOT_PASSWORD:}") String password, @Value("${ROOT_NAME:Administrator}") String name) {
         return args -> { if (!password.isBlank()) auth.seedRoot(username, name, password); };
     }

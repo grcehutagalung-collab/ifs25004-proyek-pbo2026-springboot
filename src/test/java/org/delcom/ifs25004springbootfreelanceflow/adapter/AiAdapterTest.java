@@ -58,6 +58,8 @@ class AiAdapterTest {
     @Test void stripRemovesFences() {
         assertEquals("[1]", OpenAiFreelanceAiService.strip("```\n[1]\n```"));
         assertEquals("[1]", OpenAiFreelanceAiService.strip("[1]"));
+        assertEquals("[1]", OpenAiFreelanceAiService.strip("```[1]```"));
+        assertEquals("[1]", OpenAiFreelanceAiService.strip("  ```json\n[1]  "));
     }
 
     @Test void inMemoryServiceIsDeterministic() {

@@ -39,9 +39,9 @@ class AppConfigTest {
         assertNotNull(c.aiUseCase(ai));
         assertNotNull(c.radarUseCase(clients, projects, invoices, payments, expenses, invoiceUseCase, clock));
 
-        c.seedRoot(auth, "admin", "Admin", "rootpass1").run(null);
+        c.seedRoot(auth, "admin", "rootpass1", "Admin").run(null);
         assertEquals(1, auth.listUsers().size());
-        c.seedRoot(auth, "lain", "Lain", "").run(null);
+        c.seedRoot(auth, "lain", "", "Lain").run(null);
         assertEquals(1, auth.listUsers().size());
     }
 
