@@ -13,7 +13,8 @@ public class AuthInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         String path = request.getRequestURI();
         if (path.startsWith("/login") || path.startsWith("/css") || path.startsWith("/js") || path.startsWith("/images")
-                || path.startsWith("/webjars") || path.startsWith("/error")) {
+                || path.startsWith("/webjars") || path.startsWith("/error") || path.equals("/about")
+                || path.equals("/robots.txt")) {
             return true;
         }
         HttpSession session = request.getSession(false);

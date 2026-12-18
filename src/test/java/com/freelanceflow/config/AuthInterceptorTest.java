@@ -20,7 +20,7 @@ class AuthInterceptorTest {
     @Test
     void publicPathsAreAlwaysAllowed() throws Exception {
         for (String path : new String[]{"/login", "/css/app.css", "/js/app.js", "/images/a.png",
-                "/webjars/x.js", "/error"}) {
+                "/webjars/x.js", "/error", "/about", "/robots.txt"}) {
             MockHttpServletResponse response = new MockHttpServletResponse();
             assertTrue(call(new MockHttpServletRequest("GET", path), response), path);
             assertEquals(200, response.getStatus());
