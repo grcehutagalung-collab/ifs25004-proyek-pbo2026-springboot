@@ -1,0 +1,141 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(${pageTitle}, ${activePage}, ~{::content})}">
+<th:block th:fragment="content">
+    <div class="page-header">
+        <div>
+            <div class="page-breadcrumb"><a th:href="@{/}">Dashboard</a><span class="sep">/</span><a th:href="@{/invoices}">Invoice</a><span class="sep">/</span><span th:text="${invoice.id == null ? 'Buat' : 'Edit'}">Form</span></div>
+            <h1 class="page-title" th:text="${invoice.id == null ? 'Buat Invoice' : 'Edit Invoice'}">Invoice</h1>
+            <p class="page-subtitle">Isi detail tagihan untuk klienmu.</p>
+        </div>
+    </div>
+
+    <form th:action="${formAction}" method="post" th:object="${invoice}" id="invoiceForm">
+        <div class="card mb-20">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Informasi Invoice</div>
+                    <div class="card-subtitle">Nomor, klien, dan tanggal invoice.</div>
+                </div>
+                <div style="min-width:220px;">
+                    <label class="label" style="display:block; margin-bottom:6px;">Status</label>
+                    <select class="input" th:field="*{status}">
+                        <option value="DRAFT">Draft</option>
+                        <option value="TERKIRIM">Terkirim</option>
+                        <option value="SEBAGIAN">Dibayar Sebagian</option>
+                        <option value="LUNAS">Lunas</option>
+                    </select>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="form-grid">
+                    <div class="field">
+                        <label>Nomor Invoice <span style="color:#DC4A4A">*</span></label>
+                        <input class="input" type="text" th:field="*{invoiceNumber}" required="required" readonly="readonly" style="background:#F5F6F7;"/>
+                    </div>
+                    <div class="field">
+                        <label>Klien <span style="color:#DC4A4A">*</span></label>
+                        <select class="input" th:field="*{clientId}" required="required">
+                            <option value="">-- Pilih klien --</option>
+                            <option th:each="c : ${clients}" th:value="${c.id}" th:text="${c.displayName}"></option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Proyek (opsional)</label>
+                        <select class="input" th:field="*{projectId}">
+                            <option value="">-- Tanpa proyek --</option>
+                            <option th:each="p : ${projects}" th:value="${p.id}" th:text="${p.name + ' — ' + p.clientName}"></option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Mata Uang</label>
+                        <input class="input" type="text" value="IDR (Rupiah)" disabled="disabled" style="background:#F5F6F7;"/>
+                    </div>
+                    <div class="field">
+                        <label>Tanggal Terbit <span style="color:#DC4A4A">*</span></label>
+                        <input class="input" type="date" th:field="*{issueDate}" required="required"/>
+                    </div>
+                    <div class="field">
+                        <label>Jatuh Tempo <span style="color:#DC4A4A">*</span></label>
+                        <input class="input" type="date" th:field="*{dueDate}" required="required"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-20">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Item Pekerjaan</div>
+                    <div class="card-subtitle">Daftar layanan/pekerjaan yang ditagihkan.</div>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="addItemRow()">
+                    <svg viewBox="0 0 24 24" style="width:15px;height:15px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Tambah Baris
+                </button>
+            </div>
+            <div class="card-body" style="padding-top:18px;">
+                <div class="items-editor">
+                    <div class="items-header">
+                        <div>Deskripsi</div>
+                        <div>Qty</div>
+                        <div>Harga Satuan (Rp)</div>
+                        <div style="text-align:right;">Jumlah</div>
+                        <div></div>
+                    </div>
+                    <div id="itemsContainer">
+                        <div class="items-row" th:each="it, iter : ${items}">
+                            <div class="item-desc">
+                                <input class="input" type="text" name="itemDesc" th:value="${it.description}" placeholder="Contoh: Desain logo + 2 konsep" required="required"/>
+                            </div>
+                            <div>
+                                <input class="input item-qty" type="number" step="0.01" min="0.01" name="itemQty" th:value="${it.quantity}" placeholder="1" oninput="recalcTotals()"/>
+                            </div>
+                            <div>
+                                <input class="input item-price" type="number" step="100" min="0" name="itemPrice" th:value="${it.unitPrice}" placeholder="0" oninput="recalcTotals()"/>
+                            </div>
+                            <div class="line-total">Rp 0</div>
+                            <div style="text-align:center;">
+                                <button type="button" class="btn-remove-row" onclick="removeItemRow(this)" title="Hapus baris">
+                                    <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="totals-panel">
+                    <div class="totals-row">
+                        <span>Subtotal</span>
+                        <span class="val" id="subtotalDisplay">Rp 0</span>
+                    </div>
+                    <div class="totals-row">
+                        <span>Pajak (%)</span>
+                        <input class="totals-input" type="number" step="0.01" min="0" th:field="*{taxPercent}" id="taxPercent" oninput="recalcTotals()"/>
+                    </div>
+                    <div class="totals-row">
+                        <span>Diskon (Rp)</span>
+                        <input class="totals-input" type="number" step="100" min="0" th:field="*{discount}" id="discount" oninput="recalcTotals()"/>
+                    </div>
+                    <div class="totals-row grand">
+                        <span>Total</span>
+                        <span class="val" id="grandTotalDisplay">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-20">
+            <div class="card-body">
+                <div class="field">
+                    <label>Catatan untuk Klien</label>
+                    <textarea class="input" th:field="*{notes}" rows="3" placeholder="Contoh: Pembayaran via BCA 123456 a.n. Nama. Terima kasih!"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Simpan Invoice</button>
+                    <a class="btn btn-secondary" th:href="@{/invoices}">Batal</a>
+                </div>
+            </div>
+        </div>
+    </form>
+</th:block>
+</html>

@@ -1,0 +1,88 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(${pageTitle}, ${activePage}, ~{::content})}">
+<th:block th:fragment="content">
+    <div class="page-header">
+        <div>
+            <div class="page-breadcrumb"><a th:href="@{/}">Dashboard</a><span class="sep">/</span><span>Invoice</span></div>
+            <h1 class="page-title">Invoice</h1>
+            <p class="page-subtitle">Buat, kirim, dan lacak pembayaran invoice.</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-primary" th:href="@{/invoices/new}">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Buat Invoice
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="filter-bar">
+            <form th:action="@{/invoices}" method="get" style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; width:100%;">
+                <div class="search-wrap">
+                    <span class="search-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+                    <input class="search-input" type="text" name="q" th:value="${q}" placeholder="Cari no. invoice atau nama klien..."/>
+                </div>
+                <select class="filter-select" name="status">
+                    <option value="SEMUA" th:selected="${status == 'SEMUA'}">Semua Status</option>
+                    <option value="DRAFT" th:selected="${status == 'DRAFT'}">Draft</option>
+                    <option value="TERKIRIM" th:selected="${status == 'TERKIRIM'}">Terkirim</option>
+                    <option value="SEBAGIAN" th:selected="${status == 'SEBAGIAN'}">Dibayar Sebagian</option>
+                    <option value="LUNAS" th:selected="${status == 'LUNAS'}">Lunas</option>
+                    <option value="JATUH_TEMPO" th:selected="${status == 'JATUH_TEMPO'}">Jatuh Tempo</option>
+                </select>
+                <button class="btn btn-secondary" type="submit">Filter</button>
+                <a class="btn btn-ghost" th:href="@{/invoices}">Reset</a>
+            </form>
+        </div>
+        <div class="table-wrap">
+            <table class="table" th:if="${!#lists.isEmpty(invoices)}">
+                <thead>
+                <tr>
+                    <th>No. Invoice</th>
+                    <th>Klien</th>
+                    <th>Tanggal</th>
+                    <th>Jatuh Tempo</th>
+                    <th class="td-right">Total</th>
+                    <th class="td-right">Sisa</th>
+                    <th>Status</th>
+                    <th class="td-right">Aksi</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="inv : ${invoices}" th:with="st=${inv.effectiveStatus}">
+                    <td><a class="link mono" th:href="@{'/invoices/' + ${inv.id}}" th:text="${inv.invoiceNumber}">INV-001</a></td>
+                    <td class="td-primary" th:text="${inv.clientName}">Klien</td>
+                    <td class="td-muted" th:text="${#temporals.format(inv.issueDate, 'dd MMM yyyy')}">date</td>
+                    <td class="td-muted" th:text="${#temporals.format(inv.dueDate, 'dd MMM yyyy')}">date</td>
+                    <td class="td-right td-num" th:text="'Rp ' + ${#numbers.formatDecimal(inv.total, 0, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                    <td class="td-right td-num fw-600" th:style="${inv.balance.compareTo(T(java.math.BigDecimal).ZERO) > 0 ? 'color:#B83D3D' : 'color:#6B7280'}"
+                        th:text="'Rp ' + ${#numbers.formatDecimal(inv.balance, 0, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                    <td>
+                        <span class="badge" th:classappend="' badge-' + ${#strings.toLowerCase(st)}">
+                            <span class="badge-dot"></span>
+                            <span th:switch="${st}">
+                                <span th:case="'DRAFT'">Draft</span>
+                                <span th:case="'TERKIRIM'">Terkirim</span>
+                                <span th:case="'SEBAGIAN'">Sebagian</span>
+                                <span th:case="'LUNAS'">Lunas</span>
+                                <span th:case="'JATUH_TEMPO'">Jatuh tempo</span>
+                                <span th:case="*" th:text="${st}">Status</span>
+                            </span>
+                        </span>
+                    </td>
+                    <td class="td-actions">
+                        <a class="btn btn-sm btn-secondary" th:href="@{'/invoices/' + ${inv.id}}">Lihat</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="table-empty" th:if="${#lists.isEmpty(invoices)}">
+                <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+                <p>Belum ada invoice</p>
+                <span>Buat invoice pertamamu untuk mulai menagih klien.</span>
+                <div style="margin-top:16px;"><a class="btn btn-primary btn-sm" th:href="@{/invoices/new}">Buat Invoice</a></div>
+            </div>
+        </div>
+    </div>
+</th:block>
+</html>

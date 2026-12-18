@@ -1,0 +1,161 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(${pageTitle}, ${activePage}, ~{::content})}">
+<th:block th:fragment="content">
+    <div class="page-header">
+        <div>
+            <div class="page-breadcrumb"><span>Workspace</span><span class="sep">/</span><span>Dashboard</span></div>
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-subtitle">Ringkasan bisnis freelance kamu hari ini.</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-secondary" th:href="@{/brief}">
+                <svg viewBox="0 0 24 24"><path d="M12 2l1.9 4.3L18 8l-4.1 1.7L12 14l-1.9-4.3L6 8l4.1-1.7L12 2z"/></svg>
+                AI Brief
+            </a>
+            <a class="btn btn-primary" th:href="@{/invoices/new}">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Buat Invoice
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-label">Total Ditagih</div>
+                <div class="stat-icon green"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            </div>
+            <div class="stat-value" th:text="'Rp ' + ${#numbers.formatDecimal(s.totalBilled, 0, 'POINT', 0, 'COMMA')}">Rp 0</div>
+            <div class="stat-meta">Dari <span th:text="${s.invoiceCount}">0</span> invoice</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-label">Sudah Dibayar</div>
+                <div class="stat-icon blue"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+            </div>
+            <div class="stat-value" th:text="'Rp ' + ${#numbers.formatDecimal(s.totalPaid, 0, 'POINT', 0, 'COMMA')}">Rp 0</div>
+            <div class="stat-meta"><span class="up" th:text="${s.collectionRate} + '%'">0%</span> collection rate</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-label">Piutang Belum Lunas</div>
+                <div class="stat-icon amber"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            </div>
+            <div class="stat-value" th:text="'Rp ' + ${#numbers.formatDecimal(s.outstanding, 0, 'POINT', 0, 'COMMA')}">Rp 0</div>
+            <div class="stat-meta">Perlu ditagih</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-label">Jatuh Tempo</div>
+                <div class="stat-icon red"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+            </div>
+            <div class="stat-value" th:text="'Rp ' + ${#numbers.formatDecimal(s.overdueAmount, 0, 'POINT', 0, 'COMMA')}">Rp 0</div>
+            <div class="stat-meta"><span class="down" th:text="${s.overdueCount} + ' invoice'">0 invoice</span> terlambat</div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <!-- Overdue invoices -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Invoice Jatuh Tempo</div>
+                    <div class="card-subtitle">Invoice yang perlu segera ditindaklanjuti</div>
+                </div>
+                <a class="btn btn-sm btn-secondary" th:href="@{/reminders}">Lihat semua</a>
+            </div>
+            <div class="table-wrap">
+                <table class="table" th:if="${!#lists.isEmpty(overdueInvoices)}">
+                    <thead>
+                    <tr>
+                        <th>Invoice</th>
+                        <th>Klien</th>
+                        <th>Jatuh Tempo</th>
+                        <th class="td-right">Sisa</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="inv : ${overdueInvoices}">
+                        <td><a class="link mono" th:href="@{'/invoices/' + ${inv.id}}" th:text="${inv.invoiceNumber}">INV-001</a></td>
+                        <td class="td-primary" th:text="${inv.clientName}">Klien</td>
+                        <td class="td-muted" th:text="${#temporals.format(inv.dueDate, 'dd MMM yyyy')}">01 Jan 2026</td>
+                        <td class="td-right td-num fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(inv.balance, 0, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                        <td><span class="badge badge-jatuh_tempo"><span class="badge-dot"></span>Jatuh tempo</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="table-empty" th:if="${#lists.isEmpty(overdueInvoices)}">
+                    <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+                    <p>Tidak ada invoice jatuh tempo</p>
+                    <span>Semua tagihan dalam kondisi aman.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent payments -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Pembayaran Terbaru</div>
+                    <div class="card-subtitle">Pemasukan yang baru dicatat</div>
+                </div>
+            </div>
+            <div class="card-body" style="padding-top:12px; padding-bottom:12px;">
+                <div class="payment-list" th:if="${!#lists.isEmpty(recentPayments)}">
+                    <div class="payment-item" th:each="p : ${recentPayments}">
+                        <div>
+                            <div class="payment-amount" th:text="'+ Rp ' + ${#numbers.formatDecimal(p.amount, 0, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                            <div class="payment-date">
+                                <a class="link" th:href="@{'/invoices/' + ${p.invoiceId}}" th:text="${p.invoiceNumber}">INV</a>
+                                <span> &middot; </span>
+                                <span th:text="${#temporals.format(p.paidAt, 'dd MMM yyyy')}">date</span>
+                            </div>
+                        </div>
+                        <span class="payment-method" th:text="${p.method != null && !p.method.isBlank() ? p.method : 'Transfer'}">Transfer</span>
+                    </div>
+                </div>
+                <div class="table-empty" th:if="${#lists.isEmpty(recentPayments)}" style="padding:32px 10px;">
+                    <p>Belum ada pembayaran</p>
+                    <span>Pembayaran akan muncul di sini.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick overview row -->
+    <div class="grid-3">
+        <div class="card card-pad">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:16px;">
+                <div>
+                    <div class="stat-label" style="margin-bottom:8px;">Klien Aktif</div>
+                    <div class="stat-value" style="margin-bottom:4px;" th:text="${s.clientCount}">0</div>
+                    <div class="stat-meta">Total klien tersimpan</div>
+                </div>
+                <div class="stat-icon green" style="width:48px;height:48px;"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            </div>
+        </div>
+        <div class="card card-pad">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:16px;">
+                <div>
+                    <div class="stat-label" style="margin-bottom:8px;">Proyek Aktif</div>
+                    <div class="stat-value" style="margin-bottom:4px;" th:text="${s.projectActive}">0</div>
+                    <div class="stat-meta">Sedang dikerjakan</div>
+                </div>
+                <div class="stat-icon blue" style="width:48px;height:48px;"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+            </div>
+        </div>
+        <div class="card card-pad">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:16px;">
+                <div>
+                    <div class="stat-label" style="margin-bottom:8px;">Butuh Tindakan</div>
+                    <div class="stat-value" style="margin-bottom:4px;" th:text="${s.overdueCount}">0</div>
+                    <div class="stat-meta">Invoice jatuh tempo</div>
+                </div>
+                <div class="stat-icon red" style="width:48px;height:48px;"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 7-3 7h18s-3 0-3-7"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+            </div>
+        </div>
+    </div>
+</th:block>
+</html>

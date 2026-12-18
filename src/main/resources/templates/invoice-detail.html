@@ -1,0 +1,184 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(${pageTitle}, ${activePage}, ~{::content})}">
+<th:block th:fragment="content">
+    <div class="page-header">
+        <div>
+            <div class="page-breadcrumb"><a th:href="@{/}">Dashboard</a><span class="sep">/</span><a th:href="@{/invoices}">Invoice</a><span class="sep">/</span><span th:text="${inv.invoiceNumber}">INV</span></div>
+            <h1 class="page-title" th:text="${inv.invoiceNumber}">Invoice</h1>
+            <p class="page-subtitle">Detail tagihan dan riwayat pembayaran.</p>
+        </div>
+        <div class="page-actions no-print">
+            <a class="btn btn-secondary" th:href="@{'/invoices/' + ${inv.id} + '/edit'}">
+                <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                Edit
+            </a>
+            <form th:if="${inv.status == 'DRAFT'}" th:action="@{'/invoices/' + ${inv.id} + '/mark-sent'}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-secondary">Tandai Terkirim</button>
+            </form>
+            <button type="button" class="btn btn-secondary" onclick="window.print()">
+                <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                Cetak
+            </button>
+            <form th:action="@{'/invoices/' + ${inv.id} + '/delete'}" method="post" style="display:inline;" onsubmit="return confirm('Hapus invoice ini? Semua pembayaran juga akan terhapus.');">
+                <button type="submit" class="btn btn-danger">Hapus</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="detail-layout">
+        <!-- Invoice paper -->
+        <div class="invoice-paper">
+            <div class="invoice-top">
+                <div>
+                    <div class="invoice-brand">
+                        <div class="invoice-brand-mark"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+                        <div class="invoice-brand-name">Freelance<span>Flow</span></div>
+                    </div>
+                    <div class="invoice-label">Invoice</div>
+                    <div class="invoice-number" th:text="${inv.invoiceNumber}">INV-0001</div>
+                    <div style="margin-bottom:10px;" th:with="st=${inv.effectiveStatus}">
+                        <span class="badge" th:classappend="' badge-' + ${#strings.toLowerCase(st)}">
+                            <span class="badge-dot"></span>
+                            <span th:switch="${st}">
+                                <span th:case="'DRAFT'">Draft</span>
+                                <span th:case="'TERKIRIM'">Terkirim</span>
+                                <span th:case="'SEBAGIAN'">Dibayar Sebagian</span>
+                                <span th:case="'LUNAS'">Lunas</span>
+                                <span th:case="'JATUH_TEMPO'">Jatuh Tempo</span>
+                                <span th:case="*" th:text="${st}">Status</span>
+                            </span>
+                        </span>
+                    </div>
+                    <div class="invoice-meta-grid">
+                        <span class="k">Tanggal terbit</span><span class="v" th:text="${#temporals.format(inv.issueDate, 'dd MMMM yyyy')}">-</span>
+                        <span class="k">Jatuh tempo</span><span class="v" th:text="${#temporals.format(inv.dueDate, 'dd MMMM yyyy')}" th:style="${inv.overdue ? 'color:#C54242;font-weight:600;' : ''}">-</span>
+                        <span class="k" th:if="${inv.projectName != null}">Proyek</span><span class="v" th:if="${inv.projectName != null}" th:text="${inv.projectName}">-</span>
+                    </div>
+                </div>
+                <div class="invoice-to">
+                    <div class="invoice-label">Tagihan untuk</div>
+                    <div class="client-name" th:text="${inv.clientName}">Nama Klien</div>
+                    <div class="client-detail">
+                        <div>Klien</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="invoice-items">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Deskripsi</th>
+                        <th class="c" style="width:80px;">Qty</th>
+                        <th class="r" style="width:160px;">Harga Satuan</th>
+                        <th class="r" style="width:160px;">Jumlah</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="it : ${items}">
+                        <td class="desc" th:text="${it.description}">Item</td>
+                        <td class="c td-num" th:text="${#numbers.formatDecimal(it.quantity, 0, 'POINT', 0, 'COMMA')}">1</td>
+                        <td class="r td-num" th:text="'Rp ' + ${#numbers.formatDecimal(it.unitPrice, 0, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                        <td class="r td-num fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(it.lineTotal, 0, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="invoice-summary">
+                <div class="summary-box">
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span class="val" th:text="'Rp ' + ${#numbers.formatDecimal(inv.subtotal, 0, 'POINT', 0, 'COMMA')}">Rp 0</span>
+                    </div>
+                    <div class="summary-row" th:if="${inv.taxPercent != null && inv.taxPercent.compareTo(T(java.math.BigDecimal).ZERO) > 0}">
+                        <span th:text="'Pajak (' + ${#numbers.formatDecimal(inv.taxPercent, 0, 'POINT', 2, 'COMMA')} + '%)'">Pajak</span>
+                        <span class="val" th:text="'Rp ' + ${#numbers.formatDecimal(inv.subtotal.multiply(inv.taxPercent).divide(new java.math.BigDecimal('100')), 0, 'POINT', 0, 'COMMA')}">Rp 0</span>
+                    </div>
+                    <div class="summary-row" th:if="${inv.discount != null && inv.discount.compareTo(T(java.math.BigDecimal).ZERO) > 0}">
+                        <span>Diskon</span>
+                        <span class="val" th:text="'- Rp ' + ${#numbers.formatDecimal(inv.discount, 0, 'POINT', 0, 'COMMA')}">Rp 0</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total</span>
+                        <span class="val" th:text="'Rp ' + ${#numbers.formatDecimal(inv.total, 0, 'POINT', 0, 'COMMA')}">Rp 0</span>
+                    </div>
+                    <div class="summary-row paid">
+                        <span>Dibayar</span>
+                        <span class="val" th:text="'Rp ' + ${#numbers.formatDecimal(inv.amountPaid, 0, 'POINT', 0, 'COMMA')}">Rp 0</span>
+                    </div>
+                    <div class="summary-row balance" th:if="${inv.balance.compareTo(T(java.math.BigDecimal).ZERO) > 0}">
+                        <span>Sisa Tagihan</span>
+                        <span class="val" th:text="'Rp ' + ${#numbers.formatDecimal(inv.balance, 0, 'POINT', 0, 'COMMA')}">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="invoice-notes" th:if="${inv.notes != null && !inv.notes.isBlank()}">
+                <strong>Catatan</strong>
+                <span th:text="${inv.notes}">Catatan</span>
+            </div>
+        </div>
+
+        <!-- Payments side panel -->
+        <div class="side-panel no-print">
+            <div class="side-panel-header">
+                <div class="side-panel-title">Pembayaran</div>
+                <span class="badge badge-green" th:if="${inv.status == 'LUNAS'}"><span class="badge-dot"></span>Lunas</span>
+            </div>
+            <div class="side-panel-body">
+                <div class="payment-list" th:if="${!#lists.isEmpty(payments)}">
+                    <div class="payment-item" th:each="p : ${payments}">
+                        <div>
+                            <div class="payment-amount" th:text="'Rp ' + ${#numbers.formatDecimal(p.amount, 0, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                            <div class="payment-date" th:text="${#temporals.format(p.paidAt, 'dd MMM yyyy')}">date</div>
+                            <div class="payment-method" th:if="${p.method != null && !p.method.isBlank()}" th:text="${p.method}">Transfer</div>
+                            <div class="payment-note" th:if="${p.note != null && !p.note.isBlank()}" th:text="${p.note}">note</div>
+                        </div>
+                        <form th:action="@{'/invoices/' + ${inv.id} + '/payments/' + ${p.id} + '/delete'}" method="post" onsubmit="return confirm('Hapus pembayaran ini?');">
+                            <button type="submit" class="btn-icon" title="Hapus">
+                                <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="payment-empty" th:if="${#lists.isEmpty(payments)}">
+                    Belum ada pembayaran tercatat.
+                </div>
+
+                <div class="pay-form" th:if="${inv.status != 'LUNAS'}">
+                    <div class="pay-form-title">Catat Pembayaran</div>
+                    <form th:action="@{'/invoices/' + ${inv.id} + '/payments'}" method="post">
+                        <div class="field">
+                            <label>Jumlah (Rp)</label>
+                            <input class="input" type="number" name="amount" step="100" min="1" th:value="${inv.balance}" required="required"/>
+                        </div>
+                        <div class="field">
+                            <label>Tanggal Bayar</label>
+                            <input class="input" type="date" name="paidAt" th:value="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}"/>
+                        </div>
+                        <div class="field">
+                            <label>Metode</label>
+                            <select class="input" name="method">
+                                <option value="Transfer Bank">Transfer Bank</option>
+                                <option value="E-Wallet">E-Wallet</option>
+                                <option value="Cash">Cash</option>
+                                <option value="QRIS">QRIS</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>Catatan</label>
+                            <input class="input" type="text" name="note" placeholder="Opsional"/>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Simpan Pembayaran</button>
+                    </form>
+                </div>
+                <div th:if="${inv.status == 'LUNAS'}" style="margin-top:18px; padding:14px; background:#EDF8F2; border:1px solid #D5EADF; border-radius:10px; font-size:0.82rem; color:#236B4C; text-align:center;">
+                    Invoice ini sudah lunas. 🎉
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>
+</html>

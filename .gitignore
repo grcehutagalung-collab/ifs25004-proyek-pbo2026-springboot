@@ -1,0 +1,22 @@
+﻿target/
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/maven-wrapper.properties
+
+### IDE ###
+.idea/
+*.iml
+.vscode/
+*.swp
+
+### OS ###
+.DS_Store
+Thumbs.db
+
+### App ###
+.env
+uploads/
+*.log
+
+### Vaadin/Node (not used but safe) ###
+node_modules/
+frontend/generated/

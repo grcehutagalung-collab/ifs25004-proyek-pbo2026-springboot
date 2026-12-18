@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Masuk - FreelanceFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<div class="login-page">
+    <div class="login-hero">
+        <div class="login-brand">
+            <div class="login-brand-mark">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            <div class="login-brand-name">Freelance<span>Flow</span></div>
+        </div>
+
+        <div class="login-hero-content">
+            <div class="login-eyebrow">Untuk freelancer mahasiswa</div>
+            <h1>Kelola proyek, tagih lebih <em>rapi.</em></h1>
+            <p>FreelanceFlow membantu kamu mencatat klien, memecah brief proyek, membuat invoice, dan menagih pembayaran yang telat — semua dalam satu tempat yang tenang dan teratur.</p>
+
+            <div class="login-features">
+                <div class="login-feature">
+                    <div class="login-feature-icon">
+                        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    </div>
+                    <div class="login-feature-text">
+                        <strong>Invoice profesional</strong>
+                        <span>Buat tagihan rapi dan lacak status bayar.</span>
+                    </div>
+                </div>
+                <div class="login-feature">
+                    <div class="login-feature-icon">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </div>
+                    <div class="login-feature-text">
+                        <strong>Pengingat jatuh tempo</strong>
+                        <span>Tahu mana yang telat dan kirim pesan sopan.</span>
+                    </div>
+                </div>
+                <div class="login-feature">
+                    <div class="login-feature-icon">
+                        <svg viewBox="0 0 24 24"><path d="M12 2l1.9 4.3L18 8l-4.1 1.7L12 14l-1.9-4.3L6 8l4.1-1.7L12 2z"/><path d="M19 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1z"/></svg>
+                    </div>
+                    <div class="login-feature-text">
+                        <strong>AI pemecah brief</strong>
+                        <span>Ubah brief klien jadi rencana kerja & estimasi.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="login-hero-foot">© 2026 FreelanceFlow. Dibuat untuk mahasiswa freelancer.</div>
+    </div>
+
+    <div class="login-form-side">
+        <div class="login-card">
+            <div class="login-card-header">
+                <h2>Selamat datang kembali</h2>
+                <p>Masuk untuk mengelola invoice dan proyekmu.</p>
+            </div>
+
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <form class="login-form" th:action="@{/login}" method="post">
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input class="input" type="text" id="username" name="username" th:value="${username}" placeholder="Masukkan username" required="required" autofocus="autofocus"/>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input class="input" type="password" id="password" name="password" placeholder="Masukkan password" required="required"/>
+                </div>
+                <button type="submit" class="btn btn-primary">Masuk ke dashboard</button>
+            </form>
+
+            <div class="login-hint">
+                <strong>Akun default:</strong> username <code>admin</code> &middot; password <code>admin123</code>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

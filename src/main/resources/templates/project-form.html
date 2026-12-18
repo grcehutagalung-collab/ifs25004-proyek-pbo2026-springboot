@@ -1,0 +1,61 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(${pageTitle}, ${activePage}, ~{::content})}">
+<th:block th:fragment="content">
+    <div class="page-header">
+        <div>
+            <div class="page-breadcrumb"><a th:href="@{/}">Dashboard</a><span class="sep">/</span><a th:href="@{/projects}">Proyek</a><span class="sep">/</span><span th:text="${project.id == null ? 'Tambah' : 'Edit'}">Form</span></div>
+            <h1 class="page-title" th:text="${project.id == null ? 'Tambah Proyek' : 'Edit Proyek'}">Proyek</h1>
+            <p class="page-subtitle">Catat detail proyek dan brief dari klien.</p>
+        </div>
+    </div>
+
+    <div class="card" style="max-width: 920px;">
+        <div class="card-body">
+            <form th:action="${formAction}" method="post" th:object="${project}">
+                <div class="form-grid">
+                    <div class="field">
+                        <label>Nama Proyek <span style="color:#DC4A4A">*</span></label>
+                        <input class="input" type="text" th:field="*{name}" placeholder="Contoh: Desain Logo Kopi Senja" required="required"/>
+                    </div>
+                    <div class="field">
+                        <label>Klien <span style="color:#DC4A4A">*</span></label>
+                        <select class="input" th:field="*{clientId}" required="required">
+                            <option value="">-- Pilih klien --</option>
+                            <option th:each="c : ${clients}" th:value="${c.id}" th:text="${c.displayName}"></option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Status</label>
+                        <select class="input" th:field="*{status}">
+                            <option value="AKTIF">Aktif</option>
+                            <option value="SELESAI">Selesai</option>
+                            <option value="DIBATALKAN">Dibatalkan</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Nilai Fee (Rp)</label>
+                        <input class="input" type="number" step="1000" min="0" th:field="*{feeTotal}" placeholder="0"/>
+                    </div>
+                    <div class="field">
+                        <label>Tanggal Mulai</label>
+                        <input class="input" type="date" th:field="*{startDate}"/>
+                    </div>
+                    <div class="field">
+                        <label>Deadline</label>
+                        <input class="input" type="date" th:field="*{dueDate}"/>
+                    </div>
+                    <div class="field full">
+                        <label>Brief Proyek</label>
+                        <textarea class="input" th:field="*{brief}" rows="6" placeholder="Tempelkan brief dari klien di sini..."></textarea>
+                        <div class="input-hint">Tip: setelah disimpan, kamu bisa pakai fitur <a th:href="@{/brief}" class="link">AI Pemecah Brief</a> untuk menganalisis brief ini.</div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Simpan Proyek</button>
+                    <a class="btn btn-secondary" th:href="@{/projects}">Batal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</th:block>
+</html>

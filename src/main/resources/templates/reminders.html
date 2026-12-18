@@ -1,0 +1,92 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(${pageTitle}, ${activePage}, ~{::content})}">
+<th:block th:fragment="content">
+    <div class="page-header">
+        <div>
+            <div class="page-breadcrumb"><a th:href="@{/}">Dashboard</a><span class="sep">/</span><span>Pengingat Telat</span></div>
+            <h1 class="page-title">Pengingat Pembayaran Telat</h1>
+            <p class="page-subtitle">Lacak invoice yang lewat jatuh tempo dan siapkan pesan penagihan yang sopan.</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-secondary" th:href="@{/invoices}">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Lihat Semua Invoice
+            </a>
+        </div>
+    </div>
+
+    <div class="stats-grid" style="grid-template-columns: repeat(3, minmax(0,1fr)); margin-bottom: 24px;">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-label">Invoice Telat</div>
+                <div class="stat-icon red"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            </div>
+            <div class="stat-value" th:text="${overdueCount}">0</div>
+            <div class="stat-meta">Perlu ditindaklanjuti</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-label">Total Piutang Telat</div>
+                <div class="stat-icon amber"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            </div>
+            <div class="stat-value" th:text="'Rp ' + ${#numbers.formatDecimal(totalOverdue, 0, 'POINT', 0, 'COMMA')}">Rp 0</div>
+            <div class="stat-meta">Belum dibayar melewati jatuh tempo</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-label">Tips Penagihan</div>
+                <div class="stat-icon green"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+            </div>
+            <div style="font-size:0.84rem; color:#4A5852; line-height:1.7; margin-top:-4px;">
+                Kirim pengingat yang sopan, singkat, dan sertakan nomor invoice + jumlah tagihan.
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(rows)}" class="card">
+        <div class="table-empty" style="padding: 64px 24px;">
+            <div class="empty-icon" style="background:#ECF7F1; color:#2F6B4F;"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+            <p style="font-size:1rem; color:#1F2D26;">Tidak ada invoice yang telat</p>
+            <span>Kerja bagus! Semua tagihan masih aman atau sudah lunas.</span>
+        </div>
+    </div>
+
+    <div th:each="row : ${rows}" class="reminder-card overdue">
+        <div class="reminder-left">
+            <div class="reminder-top">
+                <a class="reminder-invoice link" th:href="@{'/invoices/' + ${row.invoice.id}}" th:text="${row.invoice.invoiceNumber}">INV-001</a>
+                <span class="days-late" th:text="'Telat ' + ${row.daysLate} + ' hari'">Telat 0 hari</span>
+            </div>
+            <div class="reminder-client">
+                Klien: <strong th:text="${row.invoice.clientName}" style="color:#2A3A33;">Nama Klien</strong>
+                <span th:if="${row.invoice.projectName != null}"> &middot; Proyek: <span th:text="${row.invoice.projectName}"></span></span>
+            </div>
+            <div class="reminder-meta">
+                <div class="reminder-meta-item">
+                    <span>Jatuh tempo</span>
+                    <strong th:text="${#temporals.format(row.invoice.dueDate, 'dd MMM yyyy')}">date</strong>
+                </div>
+                <div class="reminder-meta-item">
+                    <span>Total</span>
+                    <strong th:text="'Rp ' + ${#numbers.formatDecimal(row.invoice.total, 0, 'POINT', 0, 'COMMA')}">Rp 0</strong>
+                </div>
+                <div class="reminder-meta-item">
+                    <span>Sisa tagihan</span>
+                    <strong class="red" th:text="'Rp ' + ${#numbers.formatDecimal(row.invoice.balance, 0, 'POINT', 0, 'COMMA')}">Rp 0</strong>
+                </div>
+            </div>
+            <div>
+                <div style="font-size:0.72rem; font-weight:700; color:#6B7C72; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px;">Draft pesan pengingat</div>
+                <div class="reminder-msg" th:text="${row.message}" th:id="'msg-' + ${row.invoice.id}">Pesan</div>
+            </div>
+        </div>
+        <div class="reminder-actions no-print">
+            <button type="button" class="btn btn-secondary btn-sm" th:attr="data-msg-id='msg-' + ${row.invoice.id}" onclick="copyReminder(this)">
+                <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Salin Pesan
+            </button>
+            <a class="btn btn-primary btn-sm" th:href="@{'/invoices/' + ${row.invoice.id}}">Buka Invoice</a>
+        </div>
+    </div>
+</th:block>
+</html>

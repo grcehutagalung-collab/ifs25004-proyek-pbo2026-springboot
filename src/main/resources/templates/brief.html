@@ -1,0 +1,155 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(${pageTitle}, ${activePage}, ~{::content})}">
+<th:block th:fragment="content">
+    <div class="page-header">
+        <div>
+            <div class="page-breadcrumb"><a th:href="@{/}">Dashboard</a><span class="sep">/</span><span>AI Pemecah Brief</span></div>
+            <h1 class="page-title">AI Pemecah Brief Proyek</h1>
+            <p class="page-subtitle">Tempel brief dari klien, lalu dapatkan ringkasan, deliverable, timeline, dan estimasi harga.</p>
+        </div>
+    </div>
+
+    <div class="brief-layout">
+        <!-- Input -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Brief dari Klien</div>
+                    <div class="card-subtitle">Tempelkan pesan/brief klien apa adanya.</div>
+                </div>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/brief/analyze}" method="post">
+                    <div class="field mb-16">
+                        <label>Simpan ke proyek (opsional)</label>
+                        <select class="input" name="projectId">
+                            <option value="">-- Tidak dikaitkan --</option>
+                            <option th:each="p : ${projects}" th:value="${p.id}" th:text="${p.name + ' — ' + p.clientName}"
+                                    th:selected="${selectedProjectId != null && selectedProjectId == p.id}"></option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Isi Brief <span style="color:#DC4A4A">*</span></label>
+                        <textarea class="input brief-input-area" name="brief" rows="14"
+                                  placeholder="Contoh: Halo, saya butuh desain logo untuk usaha kopi susu saya. Konsepnya minimalis dan hangat, warna coklat krem. Butuh juga versi untuk stiker cup dan IG. Deadline 5 hari lagi. Budget sekitar 300-500rb..."
+                                  th:text="${briefInput != null ? briefInput : (prefillBrief != null ? prefillBrief : '')}"></textarea>
+                        <div class="input-hint">Semakin detail brief, semakin bagus hasil analisisnya.</div>
+                    </div>
+                    <div class="form-actions" style="margin-top:20px; padding-top:18px;">
+                        <button type="submit" class="btn btn-primary">
+                            <svg viewBox="0 0 24 24"><path d="M12 2l1.9 4.3L18 8l-4.1 1.7L12 14l-1.9-4.3L6 8l4.1-1.7L12 2z"/><path d="M19 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1z"/></svg>
+                            Analisis Brief
+                        </button>
+                        <button type="reset" class="btn btn-ghost" onclick="document.querySelector('textarea[name=brief]').value=''">Bersihkan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Result -->
+        <div>
+            <div class="ai-empty" th:if="${result == null}">
+                <div class="ai-empty-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 2l1.9 4.3L18 8l-4.1 1.7L12 14l-1.9-4.3L6 8l4.1-1.7L12 2z"/><path d="M19 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1z"/></svg>
+                </div>
+                <h3>Hasil analisis akan muncul di sini</h3>
+                <p>AI akan memecah brief menjadi deliverable, timeline, estimasi harga, risiko, dan pertanyaan klarifikasi.</p>
+            </div>
+
+            <div class="ai-result" th:if="${result != null}">
+                <div class="alert alert-info" th:if="${result['note'] != null}" th:text="${result['note']}"></div>
+                <div class="alert alert-info" th:if="${result['sumber'] != null}" style="margin-bottom:0;">
+                    <span th:text="${result['sumber']}">Sumber</span>
+                    <span style="margin-left:6px; opacity:0.8;">&mdash; bisa dihubungkan ke OpenAI-compatible API lewat .env (OPENAI_ENDPOINT/KEY/MODEL).</span>
+                </div>
+
+                <!-- Ringkasan -->
+                <div class="ai-block">
+                    <div class="ai-block-header">
+                        <div class="ai-block-icon green"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div>
+                        <div class="ai-block-title">Ringkasan Brief</div>
+                    </div>
+                    <p th:text="${result['ringkasan']}">Ringkasan</p>
+                </div>
+
+                <!-- Deliverables -->
+                <div class="ai-block">
+                    <div class="ai-block-header">
+                        <div class="ai-block-icon blue"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+                        <div class="ai-block-title">Deliverable yang Perlu Dikerjakan</div>
+                    </div>
+                    <ul class="ai-list">
+                        <li th:each="d : ${result['deliverables']}" th:text="${d}">Item</li>
+                    </ul>
+                </div>
+
+                <!-- Timeline -->
+                <div class="ai-block">
+                    <div class="ai-block-header">
+                        <div class="ai-block-icon green"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+                        <div class="ai-block-title">Saran Timeline</div>
+                    </div>
+                    <div class="timeline-list">
+                        <div class="timeline-item" th:each="t : ${result['timeline']}">
+                            <div style="flex:1; min-width:0;">
+                                <div class="timeline-phase" th:text="${t['fase']}">Fase</div>
+                                <div class="timeline-detail" th:text="${t['detail']}">Detail</div>
+                            </div>
+                            <div class="timeline-dur" th:text="${t['durasi']}">Durasi</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estimasi harga -->
+                <div class="ai-block">
+                    <div class="ai-block-header">
+                        <div class="ai-block-icon amber"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+                        <div class="ai-block-title">Estimasi Harga</div>
+                    </div>
+                    <div th:if="${result['estimasi_harga'] != null}">
+                        <div class="price-range">
+                            <span class="amount" th:text="'Rp ' + ${#numbers.formatDecimal(result['estimasi_harga']['min'], 0, 'POINT', 0, 'COMMA')}">Rp 0</span>
+                            <span class="sep">&ndash;</span>
+                            <span class="amount" th:text="'Rp ' + ${#numbers.formatDecimal(result['estimasi_harga']['max'], 0, 'POINT', 0, 'COMMA')}">Rp 0</span>
+                        </div>
+                        <div class="price-note" th:text="${result['estimasi_harga']['catatan']}">Catatan</div>
+                    </div>
+                </div>
+
+                <!-- Risiko -->
+                <div class="ai-block">
+                    <div class="ai-block-header">
+                        <div class="ai-block-icon red"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+                        <div class="ai-block-title">Risiko yang Perlu Diwaspadai</div>
+                    </div>
+                    <ul class="ai-list risk">
+                        <li th:each="r : ${result['risiko']}" th:text="${r}">Risiko</li>
+                    </ul>
+                </div>
+
+                <!-- Pertanyaan klarifikasi -->
+                <div class="ai-block">
+                    <div class="ai-block-header">
+                        <div class="ai-block-icon amber"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+                        <div class="ai-block-title">Pertanyaan Klarifikasi untuk Klien</div>
+                    </div>
+                    <ul class="ai-list question">
+                        <li th:each="q : ${result['pertanyaan_klarifikasi']}" th:text="${q}">Pertanyaan</li>
+                    </ul>
+                </div>
+
+                <!-- Next actions -->
+                <div class="ai-block">
+                    <div class="ai-block-header">
+                        <div class="ai-block-icon green"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+                        <div class="ai-block-title">Aksi Selanjutnya yang Disarankan</div>
+                    </div>
+                    <ul class="ai-list">
+                        <li th:each="a : ${result['aksi_selanjutnya']}" th:text="${a}">Aksi</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>
+</html>

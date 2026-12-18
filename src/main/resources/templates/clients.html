@@ -1,0 +1,66 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(${pageTitle}, ${activePage}, ~{::content})}">
+<th:block th:fragment="content">
+    <div class="page-header">
+        <div>
+            <div class="page-breadcrumb"><a th:href="@{/}">Dashboard</a><span class="sep">/</span><span>Klien</span></div>
+            <h1 class="page-title">Klien</h1>
+            <p class="page-subtitle">Kelola data klien dan kontakmu.</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-primary" th:href="@{/clients/new}">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Tambah Klien
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="filter-bar">
+            <form th:action="@{/clients}" method="get" style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; width:100%;">
+                <div class="search-wrap">
+                    <span class="search-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+                    <input class="search-input" type="text" name="q" th:value="${q}" placeholder="Cari nama, perusahaan, email..."/>
+                </div>
+                <button class="btn btn-secondary" type="submit">Cari</button>
+                <a class="btn btn-ghost" th:href="@{/clients}" th:if="${q != null && !q.isBlank()}">Reset</a>
+            </form>
+        </div>
+        <div class="table-wrap">
+            <table class="table" th:if="${!#lists.isEmpty(clients)}">
+                <thead>
+                <tr>
+                    <th>Nama</th>
+                    <th>Perusahaan</th>
+                    <th>Email</th>
+                    <th>Telepon</th>
+                    <th>Ditambahkan</th>
+                    <th class="td-right">Aksi</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${clients}">
+                    <td class="td-primary" th:text="${c.name}">Nama</td>
+                    <td class="td-muted" th:text="${c.company != null && !c.company.isBlank() ? c.company : '-'}">-</td>
+                    <td class="td-muted" th:text="${c.email != null && !c.email.isBlank() ? c.email : '-'}">-</td>
+                    <td class="td-muted" th:text="${c.phone != null && !c.phone.isBlank() ? c.phone : '-'}">-</td>
+                    <td class="td-muted" th:text="${#temporals.format(c.createdAt, 'dd MMM yyyy')}">date</td>
+                    <td class="td-actions">
+                        <a class="btn btn-sm btn-secondary" th:href="@{'/clients/' + ${c.id} + '/edit'}">Edit</a>
+                        <form th:action="@{'/clients/' + ${c.id} + '/delete'}" method="post" style="display:inline;" onsubmit="return confirm('Hapus klien ini?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="table-empty" th:if="${#lists.isEmpty(clients)}">
+                <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+                <p>Belum ada klien</p>
+                <span>Tambahkan klien pertamamu untuk mulai membuat invoice.</span>
+                <div style="margin-top:16px;"><a class="btn btn-primary btn-sm" th:href="@{/clients/new}">Tambah Klien</a></div>
+            </div>
+        </div>
+    </div>
+</th:block>
+</html>
