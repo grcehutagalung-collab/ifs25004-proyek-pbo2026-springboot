@@ -12,6 +12,8 @@ import java.util.List;
 
 @Service
 public class InvoiceService {
+    private static final String STATUS_DRAFT = "DRAFT";
+
     private final InvoiceRepository invoiceRepo;
     private final PaymentRepository paymentRepo;
     private final ClientRepository clientRepo;
@@ -53,7 +55,7 @@ public class InvoiceService {
         invoice.setSubtotal(subtotal);
         invoice.setTotal(total);
         if (invoice.getAmountPaid() == null) invoice.setAmountPaid(BigDecimal.ZERO);
-        if (invoice.getStatus() == null || invoice.getStatus().isBlank()) invoice.setStatus("DRAFT");
+        if (invoice.getStatus() == null || invoice.getStatus().isBlank()) invoice.setStatus(STATUS_DRAFT);
         // don't downgrade LUNAS automatically except recalculation
         recalcStatus(invoice);
 
@@ -106,14 +108,14 @@ public class InvoiceService {
             inv.setStatus("TERKIRIM");
         }
         // overdue is derived in view, but we keep status unless draft
-        if (inv.getStatus() == null) inv.setStatus("DRAFT");
+        if (inv.getStatus() == null) inv.setStatus(STATUS_DRAFT);
     }
 
     public void delete(int id) { invoiceRepo.delete(id); }
 
     public void markSent(int id) {
         Invoice inv = get(id);
-        if ("DRAFT".equals(inv.getStatus())) {
+        if (STATUS_DRAFT.equals(inv.getStatus())) {
             invoiceRepo.updatePaymentStatus(id, inv.getAmountPaid(), "TERKIRIM");
         }
     }

@@ -20,6 +20,8 @@ import java.util.Map;
 
 @Service
 public class AiBriefService {
+    private static final String KEY_CONTENT = "content";
+
     private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() { };
     private static final String KEY_FASE = "fase";
 
@@ -58,8 +60,8 @@ public class AiBriefService {
         body.put("model", model);
         body.put("temperature", 0.4);
         body.put("messages", List.of(
-                Map.of("role", "system", "content", system),
-                Map.of("role", "user", "content", "Brief proyek:\n" + brief)
+                Map.of("role", "system", KEY_CONTENT, system),
+                Map.of("role", "user", KEY_CONTENT, "Brief proyek:\n" + brief)
         ));
 
         String json = mapper.writeValueAsString(body);
@@ -75,7 +77,7 @@ public class AiBriefService {
             throw new IllegalStateException("HTTP " + resp.statusCode());
         }
         JsonNode root = mapper.readTree(resp.body());
-        String content = root.path("choices").path(0).path("message").path("content").asText().trim();
+        String content = root.path("choices").path(0).path("message").path(KEY_CONTENT).asText().trim();
         // strip code fences if any
         if (content.startsWith("```")) {
             content = content.replaceAll("^```[a-zA-Z]*\\n?", "").replaceAll("```$", "").trim();

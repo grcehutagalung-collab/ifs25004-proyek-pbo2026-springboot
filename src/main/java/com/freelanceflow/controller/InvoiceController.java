@@ -17,6 +17,15 @@ import java.util.List;
 @Controller
 @RequestMapping("/invoices")
 public class InvoiceController {
+    private static final String ATTR_PAGE_TITLE = "pageTitle";
+    private static final String ATTR_ACTIVE_PAGE = "activePage";
+    private static final String ATTR_INVOICES = "invoices";
+    private static final String ATTR_ITEMS = "items";
+    private static final String ATTR_ERROR = "error";
+    private static final String ATTR_SUCCESS = "success";
+    private static final String REDIRECT_INVOICES_PREFIX = "redirect:/invoices/";
+    private static final String REDIRECT_INVOICES = "redirect:/invoices";
+
     private final InvoiceService service;
 
     public InvoiceController(InvoiceService service) { this.service = service; }
@@ -25,12 +34,12 @@ public class InvoiceController {
     public String list(@RequestParam(required = false) String q,
                        @RequestParam(required = false) String status,
                        Model model) {
-        model.addAttribute("pageTitle", "Invoice");
-        model.addAttribute("activePage", "invoices");
-        model.addAttribute("invoices", service.list(q, status));
+        model.addAttribute(ATTR_PAGE_TITLE, "Invoice");
+        model.addAttribute(ATTR_ACTIVE_PAGE, ATTR_INVOICES);
+        model.addAttribute(ATTR_INVOICES, service.list(q, status));
         model.addAttribute("q", q);
         model.addAttribute("status", status == null ? "SEMUA" : status);
-        return "invoices";
+        return ATTR_INVOICES;
     }
 
     @GetMapping("/new")
@@ -40,10 +49,10 @@ public class InvoiceController {
         inv.setIssueDate(LocalDate.now());
         inv.setDueDate(LocalDate.now().plusDays(14));
         inv.setStatus("DRAFT");
-        model.addAttribute("pageTitle", "Buat Invoice");
-        model.addAttribute("activePage", "invoices");
+        model.addAttribute(ATTR_PAGE_TITLE, "Buat Invoice");
+        model.addAttribute(ATTR_ACTIVE_PAGE, ATTR_INVOICES);
         model.addAttribute("invoice", inv);
-        model.addAttribute("items", List.of(new InvoiceItem()));
+        model.addAttribute(ATTR_ITEMS, List.of(new InvoiceItem()));
         model.addAttribute("clients", service.clients());
         model.addAttribute("projects", service.projects());
         model.addAttribute("formAction", "/invoices");
@@ -59,14 +68,14 @@ public class InvoiceController {
         try {
             List<InvoiceItem> items = buildItems(descs, qtys, prices);
             if (items.isEmpty()) {
-                ra.addFlashAttribute("error", "Minimal satu item invoice harus diisi.");
+                ra.addFlashAttribute(ATTR_ERROR, "Minimal satu item invoice harus diisi.");
                 return "redirect:/invoices/new";
             }
             Invoice saved = service.save(invoice, items);
-            ra.addFlashAttribute("success", "Invoice berhasil dibuat.");
-            return "redirect:/invoices/" + saved.getId();
+            ra.addFlashAttribute(ATTR_SUCCESS, "Invoice berhasil dibuat.");
+            return REDIRECT_INVOICES_PREFIX + saved.getId();
         } catch (Exception e) {
-            ra.addFlashAttribute("error", "Gagal menyimpan invoice: " + e.getMessage());
+            ra.addFlashAttribute(ATTR_ERROR, "Gagal menyimpan invoice: " + e.getMessage());
             return "redirect:/invoices/new";
         }
     }
@@ -75,15 +84,15 @@ public class InvoiceController {
     public String detail(@PathVariable int id, Model model, RedirectAttributes ra) {
         try {
             Invoice inv = service.get(id);
-            model.addAttribute("pageTitle", "Invoice " + inv.getInvoiceNumber());
-            model.addAttribute("activePage", "invoices");
+            model.addAttribute(ATTR_PAGE_TITLE, "Invoice " + inv.getInvoiceNumber());
+            model.addAttribute(ATTR_ACTIVE_PAGE, ATTR_INVOICES);
             model.addAttribute("inv", inv);
-            model.addAttribute("items", service.items(id));
+            model.addAttribute(ATTR_ITEMS, service.items(id));
             model.addAttribute("payments", service.payments(id));
             return "invoice-detail";
         } catch (Exception e) {
-            ra.addFlashAttribute("error", "Invoice tidak ditemukan.");
-            return "redirect:/invoices";
+            ra.addFlashAttribute(ATTR_ERROR, "Invoice tidak ditemukan.");
+            return REDIRECT_INVOICES;
         }
     }
 
@@ -93,17 +102,17 @@ public class InvoiceController {
             Invoice inv = service.get(id);
             List<InvoiceItem> items = service.items(id);
             if (items.isEmpty()) items = List.of(new InvoiceItem());
-            model.addAttribute("pageTitle", "Edit Invoice");
-            model.addAttribute("activePage", "invoices");
+            model.addAttribute(ATTR_PAGE_TITLE, "Edit Invoice");
+            model.addAttribute(ATTR_ACTIVE_PAGE, ATTR_INVOICES);
             model.addAttribute("invoice", inv);
-            model.addAttribute("items", items);
+            model.addAttribute(ATTR_ITEMS, items);
             model.addAttribute("clients", service.clients());
             model.addAttribute("projects", service.projects());
             model.addAttribute("formAction", "/invoices/" + id);
             return "invoice-form";
         } catch (Exception e) {
-            ra.addFlashAttribute("error", "Invoice tidak ditemukan.");
-            return "redirect:/invoices";
+            ra.addFlashAttribute(ATTR_ERROR, "Invoice tidak ditemukan.");
+            return REDIRECT_INVOICES;
         }
     }
 
@@ -121,30 +130,30 @@ public class InvoiceController {
             if (invoice.getStatus() == null) invoice.setStatus(existing.getStatus());
             List<InvoiceItem> items = buildItems(descs, qtys, prices);
             if (items.isEmpty()) {
-                ra.addFlashAttribute("error", "Minimal satu item invoice harus diisi.");
-                return "redirect:/invoices/" + id + "/edit";
+                ra.addFlashAttribute(ATTR_ERROR, "Minimal satu item invoice harus diisi.");
+                return REDIRECT_INVOICES_PREFIX + id + "/edit";
             }
             service.save(invoice, items);
-            ra.addFlashAttribute("success", "Invoice diperbarui.");
-            return "redirect:/invoices/" + id;
+            ra.addFlashAttribute(ATTR_SUCCESS, "Invoice diperbarui.");
+            return REDIRECT_INVOICES_PREFIX + id;
         } catch (Exception e) {
-            ra.addFlashAttribute("error", "Gagal memperbarui: " + e.getMessage());
-            return "redirect:/invoices/" + id + "/edit";
+            ra.addFlashAttribute(ATTR_ERROR, "Gagal memperbarui: " + e.getMessage());
+            return REDIRECT_INVOICES_PREFIX + id + "/edit";
         }
     }
 
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable int id, RedirectAttributes ra) {
         service.delete(id);
-        ra.addFlashAttribute("success", "Invoice dihapus.");
-        return "redirect:/invoices";
+        ra.addFlashAttribute(ATTR_SUCCESS, "Invoice dihapus.");
+        return REDIRECT_INVOICES;
     }
 
     @PostMapping("/{id}/mark-sent")
     public String markSent(@PathVariable int id, RedirectAttributes ra) {
         service.markSent(id);
-        ra.addFlashAttribute("success", "Status invoice ditandai sebagai Terkirim.");
-        return "redirect:/invoices/" + id;
+        ra.addFlashAttribute(ATTR_SUCCESS, "Status invoice ditandai sebagai Terkirim.");
+        return REDIRECT_INVOICES_PREFIX + id;
     }
 
     @PostMapping("/{id}/payments")
@@ -156,22 +165,22 @@ public class InvoiceController {
                              RedirectAttributes ra) {
         try {
             if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-                ra.addFlashAttribute("error", "Jumlah pembayaran harus lebih dari 0.");
-                return "redirect:/invoices/" + id;
+                ra.addFlashAttribute(ATTR_ERROR, "Jumlah pembayaran harus lebih dari 0.");
+                return REDIRECT_INVOICES_PREFIX + id;
             }
             service.addPayment(id, amount, paidAt, method, note);
-            ra.addFlashAttribute("success", "Pembayaran berhasil dicatat.");
+            ra.addFlashAttribute(ATTR_SUCCESS, "Pembayaran berhasil dicatat.");
         } catch (Exception e) {
-            ra.addFlashAttribute("error", "Gagal mencatat pembayaran: " + e.getMessage());
+            ra.addFlashAttribute(ATTR_ERROR, "Gagal mencatat pembayaran: " + e.getMessage());
         }
-        return "redirect:/invoices/" + id;
+        return REDIRECT_INVOICES_PREFIX + id;
     }
 
     @PostMapping("/{id}/payments/{paymentId}/delete")
     public String deletePayment(@PathVariable int id, @PathVariable int paymentId, RedirectAttributes ra) {
         service.deletePayment(paymentId, id);
-        ra.addFlashAttribute("success", "Pembayaran dihapus.");
-        return "redirect:/invoices/" + id;
+        ra.addFlashAttribute(ATTR_SUCCESS, "Pembayaran dihapus.");
+        return REDIRECT_INVOICES_PREFIX + id;
     }
 
     private List<InvoiceItem> buildItems(List<String> descs, List<BigDecimal> qtys, List<BigDecimal> prices) {

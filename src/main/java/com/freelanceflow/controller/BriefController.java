@@ -14,6 +14,8 @@ import java.util.Map;
 @Controller
 @RequestMapping("/brief")
 public class BriefController {
+    private static final String ATTR_BRIEF = "brief";
+
     private final AiBriefService aiService;
     private final ProjectRepository projectRepo;
     private final ClientRepository clientRepo;
@@ -27,14 +29,14 @@ public class BriefController {
     @GetMapping
     public String page(@RequestParam(required = false) Integer projectId, Model model) {
         model.addAttribute("pageTitle", "AI Pemecah Brief");
-        model.addAttribute("activePage", "brief");
+        model.addAttribute("activePage", ATTR_BRIEF);
         model.addAttribute("projects", projectRepo.findAll(null, null));
         model.addAttribute("clients", clientRepo.findAll(null));
         model.addAttribute("selectedProjectId", projectId);
         if (projectId != null) {
             projectRepo.findById(projectId).ifPresent(p -> model.addAttribute("prefillBrief", p.getBrief()));
         }
-        return "brief";
+        return ATTR_BRIEF;
     }
 
     @PostMapping("/analyze")
@@ -42,18 +44,18 @@ public class BriefController {
                           @RequestParam(required = false) Integer projectId,
                           Model model) {
         model.addAttribute("pageTitle", "AI Pemecah Brief");
-        model.addAttribute("activePage", "brief");
+        model.addAttribute("activePage", ATTR_BRIEF);
         model.addAttribute("projects", projectRepo.findAll(null, null));
         model.addAttribute("clients", clientRepo.findAll(null));
         model.addAttribute("briefInput", brief);
         model.addAttribute("selectedProjectId", projectId);
         if (brief == null || brief.isBlank()) {
             model.addAttribute("error", "Tempelkan brief proyek terlebih dahulu.");
-            return "brief";
+            return ATTR_BRIEF;
         }
         Map<String, Object> result = aiService.analyze(brief);
         model.addAttribute("result", result);
-        return "brief";
+        return ATTR_BRIEF;
     }
 
     @PostMapping("/save-to-project")
