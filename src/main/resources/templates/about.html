@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="description" content="Tentang FreelanceFlow: sistem penagihan invoice dan pelacak piutang klien untuk freelancer mahasiswa."/>
+    <title>Tentang - FreelanceFlow</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #1F2D26; background: #F7F9F8; line-height: 1.65; }
+        header { background: #173B2E; color: #fff; padding: 18px 24px; }
+        .wrap { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+        .brand { font-size: 1.25rem; font-weight: 800; }
+        .brand span { color: #8FD3AE; }
+        nav a { color: #E6F4EC; margin-left: 18px; text-decoration: none; font-weight: 600; }
+        nav a:hover { text-decoration: underline; }
+        main { padding: 48px 20px 64px; }
+        h1 { font-size: 2rem; margin: 0 0 12px; }
+        h2 { font-size: 1.15rem; margin: 0 0 8px; }
+        p { color: #42534B; }
+        .lead { font-size: 1.05rem; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 28px; }
+        .card { background: #fff; border: 1px solid #DFE7E2; border-radius: 14px; padding: 22px; }
+        .card p { margin: 0; font-size: 0.92rem; }
+        footer { text-align: center; color: #6B7C72; font-size: 0.85rem; padding: 24px; }
+        .btn { display: inline-block; margin-top: 28px; background: #2F6B4F; color: #fff; padding: 11px 18px; border-radius: 9px; text-decoration: none; font-weight: 700; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="wrap" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <div class="brand">Freelance<span>Flow</span></div>
+        <nav aria-label="Navigasi utama">
+            <a th:href="@{/login}">Masuk</a>
+        </nav>
+    </div>
+</header>
+<main class="wrap">
+    <h1>Tentang FreelanceFlow</h1>
+    <p class="lead">FreelanceFlow membantu freelancer mahasiswa mengelola proyek, membuat invoice, memantau piutang, dan mengingatkan pembayaran yang telat dalam satu tempat.</p>
+
+    <div class="grid">
+        <section class="card">
+            <h2>Invoice rapi</h2>
+            <p>Buat tagihan dengan item dinamis, pajak, dan diskon. Status pembayaran ter-update otomatis.</p>
+        </section>
+        <section class="card">
+            <h2>Pengingat telat</h2>
+            <p>Lihat invoice yang lewat jatuh tempo dan salin draft pesan penagihan yang sopan.</p>
+        </section>
+        <section class="card">
+            <h2>AI pemecah brief</h2>
+            <p>Ubah brief klien menjadi deliverable, timeline, estimasi harga, dan pertanyaan klarifikasi.</p>
+        </section>
+    </div>
+
+    <a class="btn" th:href="@{/login}">Mulai mengelola invoice</a>
+</main>
+<footer>© 2026 FreelanceFlow. Dibuat untuk mahasiswa freelancer.</footer>
+</body>
+</html>
