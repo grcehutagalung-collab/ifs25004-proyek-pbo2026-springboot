@@ -1,8 +1,9 @@
 ﻿<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="description" content="FreelanceFlow membantu freelancer mengelola klien, proyek, invoice, dan pengingat pembayaran dalam satu aplikasi."/>
     <title>Masuk - FreelanceFlow</title>
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
@@ -11,7 +12,7 @@
 </head>
 <body>
 <div class="login-page">
-    <div class="login-hero">
+    <aside class="login-hero">
         <div class="login-brand">
             <div class="login-brand-mark">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -58,9 +59,9 @@
         </div>
 
         <div class="login-hero-foot">© 2026 FreelanceFlow. Dibuat untuk mahasiswa freelancer.</div>
-    </div>
+    </aside>
 
-    <div class="login-form-side">
+    <main class="login-form-side">
         <div class="login-card">
             <div class="login-card-header">
                 <h2>Selamat datang kembali</h2>
@@ -71,21 +72,21 @@
 
             <form class="login-form" th:action="@{/login}" method="post">
                 <div class="field">
-                    <label for="username">Username</label>
-                    <input class="input" type="text" id="username" name="username" th:value="${username}" placeholder="Masukkan username" required="required" autofocus="autofocus"/>
+                    <label for="login-username">Username</label>
+                    <input class="input" type="text" id="login-username" name="username" th:value="${username}" placeholder="Masukkan username" required="required" autofocus="autofocus"/>
                 </div>
                 <div class="field">
-                    <label for="password">Password</label>
-                    <input class="input" type="password" id="password" name="password" placeholder="Masukkan password" required="required"/>
+                    <label for="login-password">Password</label>
+                    <input class="input" type="password" id="login-password" name="password" placeholder="Masukkan password" required="required"/>
                 </div>
-                <button type="submit" class="btn btn-primary">Masuk ke dashboard</button>
+                <button type="submit" id="login-submit" class="btn btn-primary">Masuk ke dashboard</button>
             </form>
 
             <div class="login-hint">
                 <strong>Akun default:</strong> username <code>admin</code> &middot; password <code>admin123</code>
             </div>
         </div>
-    </div>
+    </main>
 </div>
 </body>
 </html>
