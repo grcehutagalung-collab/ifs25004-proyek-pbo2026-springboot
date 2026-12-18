@@ -38,7 +38,7 @@ public class InvoiceService {
         // compute totals
         BigDecimal subtotal = BigDecimal.ZERO;
         for (InvoiceItem it : items) {
-            if (it.getDescription() == null || it.getDescription().isBlank()) continue;
+            if (!hasDescription(it)) continue;
             BigDecimal qty = it.getQuantity() == null ? BigDecimal.ONE : it.getQuantity();
             BigDecimal price = it.getUnitPrice() == null ? BigDecimal.ZERO : it.getUnitPrice();
             it.setLineTotal(qty.multiply(price).setScale(2, RoundingMode.HALF_UP));
@@ -57,10 +57,9 @@ public class InvoiceService {
         // don't downgrade LUNAS automatically except recalculation
         recalcStatus(invoice);
 
-        boolean isNew = invoice.getId() == null;
         Invoice saved = invoiceRepo.save(invoice);
         // filter empty items
-        List<InvoiceItem> valid = items.stream().filter(it -> it.getDescription() != null && !it.getDescription().isBlank()).toList();
+        List<InvoiceItem> valid = items.stream().filter(InvoiceService::hasDescription).toList();
         invoiceRepo.replaceItems(saved.getId(), valid);
         return saved;
     }
@@ -89,6 +88,10 @@ public class InvoiceService {
         inv.setAmountPaid(paid);
         recalcStatus(inv);
         invoiceRepo.updatePaymentStatus(invoiceId, inv.getAmountPaid(), inv.getStatus());
+    }
+
+    private static boolean hasDescription(InvoiceItem it) {
+        return it.getDescription() != null && !it.getDescription().isBlank();
     }
 
     private void recalcStatus(Invoice inv) {

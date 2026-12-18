@@ -8,8 +8,12 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 import java.sql.PreparedStatement;
+import java.math.BigDecimal;
 import java.sql.Statement;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 @Repository
 public class PaymentRepository {
@@ -19,12 +23,12 @@ public class PaymentRepository {
         Payment p = new Payment();
         p.setId(rs.getInt("id"));
         p.setInvoiceId(rs.getInt("invoice_id"));
-        try { p.setInvoiceNumber(rs.getString("invoice_number")); } catch (Exception ignored) {}
+        p.setInvoiceNumber(rs.getString("invoice_number"));
         p.setAmount(rs.getBigDecimal("amount"));
-        p.setPaidAt(rs.getDate("paid_at").toLocalDate());
+        p.setPaidAt(rs.getObject("paid_at", LocalDate.class));
         p.setMethod(rs.getString("method"));
         p.setNote(rs.getString("note"));
-        p.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
+        p.setCreatedAt(rs.getObject("created_at", LocalDateTime.class));
         return p;
     };
 
@@ -40,9 +44,10 @@ public class PaymentRepository {
                 mapper, limit);
     }
 
-    public java.math.BigDecimal sumForInvoice(int invoiceId) {
-        java.math.BigDecimal v = jdbc.queryForObject("SELECT COALESCE(SUM(amount),0) FROM payments WHERE invoice_id=?", java.math.BigDecimal.class, invoiceId);
-        return v == null ? java.math.BigDecimal.ZERO : v;
+    public BigDecimal sumForInvoice(int invoiceId) {
+        return Objects.requireNonNullElse(
+                jdbc.queryForObject("SELECT COALESCE(SUM(amount),0) FROM payments WHERE invoice_id=?", BigDecimal.class, invoiceId),
+                BigDecimal.ZERO);
     }
 
     public Payment save(Payment p) {

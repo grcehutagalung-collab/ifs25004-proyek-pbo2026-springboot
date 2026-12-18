@@ -5,6 +5,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,7 +20,7 @@ public class UserRepository {
         u.setPasswordHash(rs.getString("password_hash"));
         u.setFullName(rs.getString("full_name"));
         u.setRole(rs.getString("role"));
-        u.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
+        u.setCreatedAt(rs.getObject("created_at", LocalDateTime.class));
         return u;
     };
 

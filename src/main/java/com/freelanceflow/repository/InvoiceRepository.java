@@ -9,10 +9,14 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
-import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
+import java.sql.Types;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Repository
@@ -24,14 +28,12 @@ public class InvoiceRepository {
         i.setId(rs.getInt("id"));
         i.setInvoiceNumber(rs.getString("invoice_number"));
         i.setClientId(rs.getInt("client_id"));
-        try { i.setClientName(rs.getString("client_name")); } catch (Exception ignored) {}
+        i.setClientName(rs.getString("client_name"));
         int pid = rs.getInt("project_id");
         i.setProjectId(rs.wasNull() ? null : pid);
-        try { i.setProjectName(rs.getString("project_name")); } catch (Exception ignored) {}
-        Date idate = rs.getDate("issue_date");
-        Date ddate = rs.getDate("due_date");
-        i.setIssueDate(idate != null ? idate.toLocalDate() : null);
-        i.setDueDate(ddate != null ? ddate.toLocalDate() : null);
+        i.setProjectName(rs.getString("project_name"));
+        i.setIssueDate(rs.getObject("issue_date", LocalDate.class));
+        i.setDueDate(rs.getObject("due_date", LocalDate.class));
         i.setStatus(rs.getString("status"));
         i.setSubtotal(rs.getBigDecimal("subtotal"));
         i.setTaxPercent(rs.getBigDecimal("tax_percent"));
@@ -39,7 +41,7 @@ public class InvoiceRepository {
         i.setTotal(rs.getBigDecimal("total"));
         i.setAmountPaid(rs.getBigDecimal("amount_paid"));
         i.setNotes(rs.getString("notes"));
-        i.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
+        i.setCreatedAt(rs.getObject("created_at", LocalDateTime.class));
         return i;
     };
 
@@ -62,7 +64,7 @@ public class InvoiceRepository {
 
     public List<Invoice> findAll(String q, String status) {
         StringBuilder sql = new StringBuilder(BASE).append("WHERE 1=1 ");
-        java.util.ArrayList<Object> args = new java.util.ArrayList<>();
+        List<Object> args = new ArrayList<>();
         if (q != null && !q.isBlank()) {
             sql.append("AND (LOWER(i.invoice_number) LIKE ? OR LOWER(c.name) LIKE ?) ");
             String like = "%" + q.toLowerCase() + "%";
@@ -90,48 +92,43 @@ public class InvoiceRepository {
     }
 
     public int count() {
-        Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM invoices", Integer.class);
-        return n == null ? 0 : n;
+        return Objects.requireNonNullElse(jdbc.queryForObject("SELECT COUNT(*) FROM invoices", Integer.class), 0);
     }
 
     public int countByStatus(String status) {
-        Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM invoices WHERE status=?", Integer.class, status);
-        return n == null ? 0 : n;
+        return Objects.requireNonNullElse(
+                jdbc.queryForObject("SELECT COUNT(*) FROM invoices WHERE status=?", Integer.class, status), 0);
     }
 
     public int countOverdue() {
-        Integer n = jdbc.queryForObject(
+        return Objects.requireNonNullElse(jdbc.queryForObject(
                 "SELECT COUNT(*) FROM invoices WHERE due_date < CURRENT_DATE AND status NOT IN ('LUNAS','DRAFT')",
-                Integer.class);
-        return n == null ? 0 : n;
+                Integer.class), 0);
     }
 
     public BigDecimal sumTotal() {
-        BigDecimal v = jdbc.queryForObject("SELECT COALESCE(SUM(total),0) FROM invoices WHERE status <> 'DRAFT'", BigDecimal.class);
-        return v == null ? BigDecimal.ZERO : v;
+        return sum("SELECT COALESCE(SUM(total),0) FROM invoices WHERE status <> 'DRAFT'");
     }
 
     public BigDecimal sumPaid() {
-        BigDecimal v = jdbc.queryForObject("SELECT COALESCE(SUM(amount_paid),0) FROM invoices WHERE status <> 'DRAFT'", BigDecimal.class);
-        return v == null ? BigDecimal.ZERO : v;
+        return sum("SELECT COALESCE(SUM(amount_paid),0) FROM invoices WHERE status <> 'DRAFT'");
     }
 
     public BigDecimal sumOutstanding() {
-        BigDecimal v = jdbc.queryForObject(
-                "SELECT COALESCE(SUM(total - amount_paid),0) FROM invoices WHERE status NOT IN ('LUNAS','DRAFT')", BigDecimal.class);
-        return v == null ? BigDecimal.ZERO : v;
+        return sum("SELECT COALESCE(SUM(total - amount_paid),0) FROM invoices WHERE status NOT IN ('LUNAS','DRAFT')");
     }
 
     public BigDecimal sumOverdueAmount() {
-        BigDecimal v = jdbc.queryForObject(
-                "SELECT COALESCE(SUM(total - amount_paid),0) FROM invoices WHERE due_date < CURRENT_DATE AND status NOT IN ('LUNAS','DRAFT')", BigDecimal.class);
-        return v == null ? BigDecimal.ZERO : v;
+        return sum("SELECT COALESCE(SUM(total - amount_paid),0) FROM invoices WHERE due_date < CURRENT_DATE AND status NOT IN ('LUNAS','DRAFT')");
+    }
+
+    private BigDecimal sum(String sql) {
+        return Objects.requireNonNullElse(jdbc.queryForObject(sql, BigDecimal.class), BigDecimal.ZERO);
     }
 
     public String nextInvoiceNumber() {
-        Integer n = jdbc.queryForObject("SELECT COUNT(*) + 1 FROM invoices", Integer.class);
-        int seq = n == null ? 1 : n;
-        String year = String.valueOf(java.time.LocalDate.now().getYear());
+        int seq = Objects.requireNonNullElse(jdbc.queryForObject("SELECT COUNT(*) + 1 FROM invoices", Integer.class), 1);
+        String year = String.valueOf(LocalDate.now().getYear());
         return String.format("INV-%s-%04d", year, seq);
     }
 
@@ -145,7 +142,7 @@ public class InvoiceRepository {
                         Statement.RETURN_GENERATED_KEYS);
                 ps.setString(1, inv.getInvoiceNumber());
                 ps.setInt(2, inv.getClientId());
-                if (inv.getProjectId() == null) ps.setNull(3, java.sql.Types.INTEGER); else ps.setInt(3, inv.getProjectId());
+                if (inv.getProjectId() == null) ps.setNull(3, Types.INTEGER); else ps.setInt(3, inv.getProjectId());
                 ps.setObject(4, inv.getIssueDate());
                 ps.setObject(5, inv.getDueDate());
                 ps.setString(6, inv.getStatus());

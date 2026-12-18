@@ -9,7 +9,9 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.PreparedStatement;
 import java.sql.Statement;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Repository
@@ -25,7 +27,7 @@ public class ClientRepository {
         c.setPhone(rs.getString("phone"));
         c.setAddress(rs.getString("address"));
         c.setNotes(rs.getString("notes"));
-        c.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
+        c.setCreatedAt(rs.getObject("created_at", LocalDateTime.class));
         return c;
     };
 
@@ -46,8 +48,7 @@ public class ClientRepository {
     }
 
     public int count() {
-        Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM clients", Integer.class);
-        return n == null ? 0 : n;
+        return Objects.requireNonNullElse(jdbc.queryForObject("SELECT COUNT(*) FROM clients", Integer.class), 0);
     }
 
     public Client save(Client c) {

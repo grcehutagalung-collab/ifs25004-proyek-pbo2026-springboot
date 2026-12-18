@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Locale;
 
 @Controller
 @RequestMapping("/reminders")
@@ -48,8 +49,7 @@ public class ReminderController {
     }
 
     private String format(BigDecimal v) {
-        if (v == null) return "0";
-        return String.format("%,.0f", v).replace(',', '.');
+        return String.format(Locale.US, "%,.0f", v).replace(',', '.');
     }
 
     public record ReminderRow(Invoice invoice, long daysLate, String message) {}

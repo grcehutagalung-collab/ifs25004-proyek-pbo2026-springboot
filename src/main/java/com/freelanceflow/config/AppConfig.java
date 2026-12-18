@@ -9,6 +9,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import jakarta.annotation.PostConstruct;
 
+import java.util.Objects;
+
 @Configuration
 public class AppConfig {
 
@@ -140,9 +142,9 @@ public class AppConfig {
     }
 
     private void seedAdmin() {
-        Integer count = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM users WHERE username = ?", Integer.class, adminUsername);
-        if (count != null && count == 0) {
+        int count = Objects.requireNonNullElse(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM users WHERE username = ?", Integer.class, adminUsername), 0);
+        if (count == 0) {
             jdbc.update(
                     "INSERT INTO users (username, password_hash, full_name, role) VALUES (?, ?, ?, ?)",
                     adminUsername, passwordEncoder.encode(adminPassword), adminFullname, "ADMIN");

@@ -7,10 +7,14 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
-import java.sql.Date;
+import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Repository
@@ -21,16 +25,14 @@ public class ProjectRepository {
         Project p = new Project();
         p.setId(rs.getInt("id"));
         p.setClientId(rs.getInt("client_id"));
-        try { p.setClientName(rs.getString("client_name")); } catch (Exception ignored) {}
+        p.setClientName(rs.getString("client_name"));
         p.setName(rs.getString("name"));
         p.setBrief(rs.getString("brief"));
         p.setStatus(rs.getString("status"));
         p.setFeeTotal(rs.getBigDecimal("fee_total"));
-        Date sd = rs.getDate("start_date");
-        Date dd = rs.getDate("due_date");
-        p.setStartDate(sd != null ? sd.toLocalDate() : null);
-        p.setDueDate(dd != null ? dd.toLocalDate() : null);
-        p.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
+        p.setStartDate(rs.getObject("start_date", LocalDate.class));
+        p.setDueDate(rs.getObject("due_date", LocalDate.class));
+        p.setCreatedAt(rs.getObject("created_at", LocalDateTime.class));
         return p;
     };
 
@@ -40,7 +42,7 @@ public class ProjectRepository {
 
     public List<Project> findAll(String q, String status) {
         StringBuilder sql = new StringBuilder(BASE).append("WHERE 1=1 ");
-        java.util.ArrayList<Object> args = new java.util.ArrayList<>();
+        List<Object> args = new ArrayList<>();
         if (q != null && !q.isBlank()) {
             sql.append("AND (LOWER(p.name) LIKE ? OR LOWER(c.name) LIKE ?) ");
             String like = "%" + q.toLowerCase() + "%";
@@ -64,16 +66,18 @@ public class ProjectRepository {
     }
 
     public int count() {
-        Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM projects", Integer.class);
-        return n == null ? 0 : n;
+        return Objects.requireNonNullElse(jdbc.queryForObject("SELECT COUNT(*) FROM projects", Integer.class), 0);
     }
 
     public int countActive() {
-        Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM projects WHERE status='AKTIF'", Integer.class);
-        return n == null ? 0 : n;
+        return Objects.requireNonNullElse(
+                jdbc.queryForObject("SELECT COUNT(*) FROM projects WHERE status='AKTIF'", Integer.class), 0);
     }
 
     public Project save(Project p) {
+        // fee_total NOT NULL: form kosong => 0
+        BigDecimal fee = Objects.requireNonNullElse(p.getFeeTotal(), BigDecimal.ZERO);
+        p.setFeeTotal(fee);
         if (p.getId() == null) {
             KeyHolder kh = new GeneratedKeyHolder();
             jdbc.update(con -> {
@@ -84,7 +88,7 @@ public class ProjectRepository {
                 ps.setString(2, p.getName());
                 ps.setString(3, p.getBrief());
                 ps.setString(4, p.getStatus() == null ? "AKTIF" : p.getStatus());
-                ps.setBigDecimal(5, p.getFeeTotal());
+                ps.setBigDecimal(5, fee);
                 ps.setObject(6, p.getStartDate());
                 ps.setObject(7, p.getDueDate());
                 return ps;
@@ -93,7 +97,7 @@ public class ProjectRepository {
             return p;
         } else {
             jdbc.update("UPDATE projects SET client_id=?, name=?, brief=?, status=?, fee_total=?, start_date=?, due_date=? WHERE id=?",
-                    p.getClientId(), p.getName(), p.getBrief(), p.getStatus(), p.getFeeTotal(), p.getStartDate(), p.getDueDate(), p.getId());
+                    p.getClientId(), p.getName(), p.getBrief(), p.getStatus(), fee, p.getStartDate(), p.getDueDate(), p.getId());
             return p;
         }
     }
