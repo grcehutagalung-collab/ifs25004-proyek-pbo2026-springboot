@@ -19,7 +19,7 @@ public class AppConfig {
 
     @Value("${app.admin.username:admin}")
     private String adminUsername;
-    @Value("${app.admin.password:admin123}")
+    @Value("${app.admin.password}")
     private String adminPassword;
     @Value("${app.admin.fullname:Administrator}")
     private String adminFullname;
