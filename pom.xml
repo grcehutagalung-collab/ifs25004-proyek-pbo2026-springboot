@@ -5,15 +5,16 @@
     <modelVersion>4.0.0</modelVersion>
 
     <!--
-        Spring Boot 3.4.x sudah end-of-life dan membawa 36 CVE HIGH/CRITICAL
-        (Tomcat, Thymeleaf, Spring Framework, dst.) yang membuat stage Trivy gagal.
-        3.5.16 adalah rilis OSS terakhir seri 3.5 dan tetap kompatibel dengan Java 21.
-        Versi Tomcat/Thymeleaf/dll. dikelola BOM Spring Boot, jadi tidak di-override manual lagi.
+        Spring Boot 3.5.x membawa Spring Framework 6.2.x (spring-webmvc 6.2.19) yang
+        CVE HIGH/CRITICAL-nya (CVE-2026-47884, CVE-2026-47890) hanya diperbaiki di
+        Spring Framework 7.0.9, sehingga perlu Spring Boot 4.0.x (Framework 7, Tomcat 11).
+        Tomcat/Thymeleaf/Spring dikelola BOM Spring Boot; hanya library di bawah
+        yang di-pin manual karena BOM belum tentu membawa versi yang sudah diperbaiki.
     -->
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.5.16</version>
+        <version>4.0.10</version>
         <relativePath/>
     </parent>
 
@@ -25,6 +26,9 @@
 
     <properties>
         <java.version>21</java.version>
+        <!-- Pin versi yang sudah diperbaiki (lihat trivy-results.sarif) -->
+        <postgresql.version>42.7.12</postgresql.version>
+        <jackson2.version>2.21.7</jackson2.version>
         <jacoco.version>0.8.14</jacoco.version>
         <!-- Batas coverage Jacoco (1.00 = 100%). Dicek saat `mvn verify`. -->
         <jacoco.minimum.coverage>1.00</jacoco.minimum.coverage>
@@ -35,7 +39,7 @@
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -61,6 +65,7 @@
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
+            <version>${jackson2.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
